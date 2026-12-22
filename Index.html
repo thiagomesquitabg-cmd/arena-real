@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Arena Real — estratégia em tempo real offline">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Arena Real</title>
+
+  <style>
+    :root {
+      --bg:#0b1020;
+      --panel:#151d33;
+      --panel2:#202b47;
+      --text:#f8fafc;
+      --muted:#a9b5cf;
+      --gold:#f4bf4f;
+      --red:#ef4444;
+      --blue:#38bdf8;
+      --green:#4ade80;
+      --purple:#c084fc;
+    }
+
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top,#273968 0,#0b1020 48%);
+      font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+      min-height:100vh;
+    }
+
+    button {
+      border:0;
+      border-radius:12px;
+      color:white;
+      background:#33446e;
+      padding:11px 15px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    button:hover { filter:brightness(1.15); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:14px 18px;
+      background:#0c1326dd;
+      border-bottom:1px solid #33446e;
+      position:sticky;
+      top:0;
+      z-index:5;
+      backdrop-filter:blur(12px);
+    }
+
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin-bottom:2px; font-size:clamp(22px,5vw,34px); }
+    .subtitle { color:var(--muted); font-size:13px; }
+    .resources { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .resource {
+      background:#1b2743;
+      border:1px solid #3b4d78;
+      border-radius:10px;
+      padding:7px 10px;
+      font-size:13px;
+    }
+
+    main { max-width:1180px; margin:auto; padding:18px; }
+    .screen { display:none; }
+    .screen.active { display:block; }
+
+    .panel {
+      background:linear-gradient(145deg,#18233e,#11192f);
+      border:1px solid #33446e;
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 18px 45px #0004;
+      margin-bottom:18px;
+    }
+
+    .hero {
+      text-align:center;
+      padding:25px 15px;
+      border:1px solid #43598c;
+      border-radius:20px;
+      background:
+        linear-gradient(#122041bb,#122041bb),
+        radial-gradient(circle at 50% 0,#f4bf4f88,transparent 42%);
+    }
+
+    .hero h2 { font-size:clamp(30px,8vw,60px); margin:12px 0 5px; }
+    .hero p { color:var(--muted); }
+    .menu-buttons { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:12px;
+    }
+
+    .card {
+      border:1px solid #3a4c77;
+      border-radius:15px;
+      padding:14px;
+      background:#1a2540;
+    }
+
+    .card h3 { margin-bottom:5px; }
+    .card small,.card p { color:var(--muted); }
+    .tag {
+      display:inline-block;
+      border-radius:99px;
+      padding:3px 8px;
+      font-size:11px;
+      font-weight:800;
+      margin:2px;
+      background:#34466f;
+    }
+    .common { color:#dbeafe; }
+    .rare { color:#67e8f9; }
+    .epic { color:#d8b4fe; }
+    .legendary { color:#fcd34d; }
+
+    #battleTop {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    #timer {
+      font-size:26px;
+      font-weight:900;
+      color:var(--gold);
+    }
+
+    #arena {
+      width:100%;
+      max-width:900px;
+      aspect-ratio:1.65;
+      display:block;
+      margin:12px auto;
+      border:3px solid #687aa8;
+      border-radius:16px;
+      background:#24415b;
+      touch-action:none;
+    }
+
+    .bar {
+      height:13px;
+      background:#273552;
+      border-radius:10px;
+      overflow:hidden;
+      margin:6px 0;
+    }
+
+    .fill { height:100%; transition:width .15s linear; }
+    #elixirFill { background:linear-gradient(90deg,#a855f7,#f0abfc); }
+    #enemyElixirFill { background:linear-gradient(90deg,#fb7185,#ef4444); }
+
+    .deck {
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:7px;
+      max-width:900px;
+      margin:10px auto;
+    }
+
+    .deck button {
+      min-height:74px;
+      padding:6px;
+      font-size:12px;
+      background:#26375e;
+      border:2px solid #405784;
+    }
+
+    .deck button.selected {
+      border-color:var(--gold);
+      transform:translateY(-4px);
+    }
+
+    .deck button.evolved {
+      border-color:var(--purple);
+      background:#3b285f;
+    }
+
+    .battle-actions {
+      display:flex;
+      justify-content:center;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .notice {
+      text-align:center;
+      min-height:24px;
+      color:#dbeafe;
+      font-weight:700;
+    }
+
+    .locked { filter:grayscale(1); opacity:.6; }
+    .statline {
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid #304164;
+      padding:5px 0;
+      font-size:13px;
+    }
+
+    .muted { color:var(--muted); }
+    .danger { color:#fca5a5; }
+    .success { color:#86efac; }
+
+    @media(max-width:560px) {
+      main { padding:10px; }
+      header { padding:10px; }
+      #arena { border-width:2px; }
+      .deck button { min-height:66px; font-size:10px; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div>
+    <h1>⚔️ Arena Real</h1>
+    <div class="subtitle">Estratégia, coragem e domínio das torres</div>
+  </div>
+  <div class="resources">
+    <div class="resource">🪙 <span id="coins">0</span></div>
+    <div class="resource">🏆 <span id="trophies">0</span></div>
+    <div class="resource">⭐ Nv. <span id="level">1</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen active">
+    <div class="hero panel">
+      <div style="font-size:50px">🏰 ⚡ 🛡️</div>
+      <h2>Arena Real</h2>
+      <p>Batalhas offline contra comandantes controlados por IA.</p>
+      <div class="menu-buttons">
+        <button onclick="showScreen('battleSetup')">⚔️ Batalha Tradicional</button>
+        <button onclick="showScreen('collection')">🃏 Coleção</button>
+        <button onclick="showScreen('arenas')">🗺️ Arenas</button>
+        <button onclick="showScreen('shop')">🛒 Loja</button>
+        <button onclick="showScreen('missions')">📜 Missões</button>
+        <button onclick="showScreen('history')">📚 Histórico</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Progresso</h2>
+      <div class="statline"><span>Vitórias</span><strong id="wins">0</strong></div>
+      <div class="statline"><span>Derrotas</span><strong id="losses">0</strong></div>
+      <div class="statline"><span>Baús abertos</span><strong id="chests">0</strong></div>
+      <div class="statline"><span>Missões concluídas</span><strong id="missionCount">0</strong></div>
+    </div>
+  </section>
+
+  <section id="battleSetup" class="screen">
+    <div class="panel">
+      <h2>Preparar Batalha</h2>
+      <p class="muted">Modo único: Batalha Tradicional · 3 minutos + prorrogação.</p>
+
+      <h3>Arena</h3>
+      <div id="arenaChoices" class="grid"></div>
+
+      <h3>Personalidade da IA</h3>
+      <select id="aiPersonality" style="padding:12px;border-radius:10px;width:100%;background:#26375e;color:white;border:1px solid #52699d"></select>
+
+      <h3>Dificuldade</h3>
+      <div class="menu-buttons" style="justify-content:flex-start">
+        <button onclick="setDifficulty('Fácil',this)">Fácil</button>
+        <button onclick="setDifficulty('Normal',this)">Normal</button>
+        <button onclick="setDifficulty('Difícil',this)">Difícil</button>
+      </div>
+
+      <p id="setupInfo" class="notice"></p>
+      <button onclick="startBattle()" style="background:#b7791f;width:100%">Começar batalha</button>
+      <button onclick="showScreen('home')" style="margin-top:8px;width:100%">Voltar</button>
+    </div>
+  </section>
+
+  <section id="battle" class="screen">
+    <div id="battleTop">
+      <button onclick="leaveBattle()">Sair</button>
+      <div>
+        <strong id="arenaName">Arena</strong>
+        <div class="muted" id="aiLabel"></div>
+      </div>
+      <div id="timer">03:00</div>
+    </div>
+
+    <div class="panel">
+      <div class="statline"><span>Elixir inimigo</span><strong id="enemyElixirText">5.0 / 10</strong></div>
+      <div class="bar"><div id="enemyElixirFill" class="fill" style="width:50%"></div></div>
+    </div>
+
+    <canvas id="arena" width="900" height="545"></canvas>
+
+    <div class="panel">
+      <div class="statline"><span>Seu elixir</span><strong id="elixirText">5.0 / 10</strong></div>
+      <div class="bar"><div id="elixirFill" class="fill" style="width:50%"></div></div>
+      <div id="deck" class="deck"></div>
+      <div class="battle-actions">
+        <button onclick="toggleEvolution()">✨ Evolução: <span id="evolutionState">desligada</span></button>
+        <button onclick="castLegendary()" id="legendButton">⚡ Trovoada Ancestral</button>
+      </div>
+      <div id="battleNotice" class="notice">Selecione uma carta e toque na arena para posicioná-la.</div>
+    </div>
+  </section>
+
+  <section id="collection" class="screen">
+    <div class="panel">
+      <h2>🃏 Coleção</h2>
+      <div id="collectionGrid" class="grid"></div>
+      <button onclick="showScreen('home')">Voltar</button>
+    </div>
+  </section>
+
+  <section id="arenas" class="screen">
+    <div class="panel">
+      <h2>🗺️ Arenas</h2>
+      <div id="arenaGrid" class="grid"></div>
+      <button onclick="showScreen('home')">Voltar</button>
+    </div>
+  </section>
+
+  <section id="shop" class="screen">
+    <div class="panel">
+      <h2>🛒 Loja</h2>
+      <p class="muted">A loja usa somente moedas do jogo. Não há compras reais.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Baú de Bronze</h3>
+          <p>Contém moedas e chance de desbloquear uma evolução.</p>
+          <button onclick="buyChest(100)">Comprar por 100 🪙</button>
+        </div>
+        <div class="card">
+          <h3>Baú de Prata</h3>
+          <p>Mais moedas e maior chance de evolução.</p>
+          <button onclick="buyChest(250)">Comprar por 250 🪙</button>
+        </div>
+      </div>
+      <button onclick="showScreen('home')">Voltar</button>
+    </div>
+  </section>
+
+  <section id="missions" class="screen">
+    <div class="panel">
+      <h2>📜 Missões diárias</h2>
+      <div id="missionGrid" class="grid"></div>
+      <button onclick="showScreen('home')">Voltar</button>
+    </div>
+  </section>
+
+  <section id="history" class="screen">
+    <div class="panel">
+      <h2>📚 Histórico</h2>
+      <div id="historyList"></div>
+      <button onclick="showScreen('home')">Voltar</button>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+
+const CHARACTERS = [
+  {
+    id:'tavo', name:'Escudeiro Tavo', rarity:'Comum', cost:2, hp:500, damage:90,
+    attackSpeed:1.2, range:1, moveSpeed:1, attack:'Corpo a corpo',
+    description:'Tanque de entrada que segura o avanço inimigo.', role:'Defensor'
+  },
+  {
+    id:'iara', name:'Flecheira Iara', rarity:'Comum', cost:3, hp:250, damage:70,
+    attackSpeed:1, range:4, moveSpeed:1, attack:'À distância',
+    description:'Dano seguro atrás da linha de frente.', role:'Atiradora'
+  },
+  {
+    id:'boto', name:'Boto Explosivo', rarity:'Comum', cost:3, hp:300, damage:110,
+    attackSpeed:1.5, range:1, moveSpeed:.8, attack:'Área',
+    description:'Explode ao alcançar um grupo, causando dano em área.', role:'Área', evolution:true,
+    evolvedDescription:'Evolução Maré Caótica: a explosão deixa uma poça que desacelera inimigos por 4 segundos.'
+  },
+  {
+    id:'saci', name:'Saci Veloz', rarity:'Comum', cost:2, hp:200, damage:80,
+    attackSpeed:.8, range:1, moveSpeed:1.8, attack:'Corpo a corpo',
+    description:'Rápido, ideal para distrair e atacar torres.', role:'Pressão'
+  },
+  {
+    id:'cactinho', name:'Cactinho Espinhoso', rarity:'Comum', cost:4, hp:400, damage:60,
+    attackSpeed:1, range:2, moveSpeed:.9, attack:'Espinhos',
+    description:'Devolve parte do dano recebido em combate próximo.', role:'Defensor'
+  },
+  {
+    id:'coruja', name:'Coruja Vigia', rarity:'Comum', cost:1, hp:150, damage:30,
+    attackSpeed:1.5, range:3, moveSpeed:1.5, attack:'À distância, voo',
+    description:'Barata e ágil, serve para ciclar o baralho.', role:'Ciclo'
+  },
+  {
+    id:'onca', name:'Onça Ferrenha', rarity:'Raro', cost:4, hp:900, damage:160,
+    attackSpeed:1.3, range:1, moveSpeed:1.1, attack:'Corpo a corpo',
+    description:'Atacante forte que pressiona torres.', role:'Ofensiva'
+  },
+  {
+    id:'brumas', name:'Feiticeira das Brumas', rarity:'Raro', cost:4, hp:550, damage:120,
+    attackSpeed:1.4, range:5, moveSpeed:.7, attack:'Mágico',
+    description:'Aplica lentidão nos inimigos atingidos.', role:'Controle'
+  },
+  {
+    id:'argila', name:'Gigante de Argila', rarity:'Raro', cost:5, hp:1100, damage:130,
+    attackSpeed:2, range:1, moveSpeed:.6, attack:'Pesado',
+    description:'Tanque pesado que quebra torres.', role:'Tanque'
+  },
+  {
+    id:'mandacaru', name:'Lanceiro Mandacaru', rarity:'Raro', cost:3, hp:700, damage:95,
+    attackSpeed:1.1, range:2, moveSpeed:1, attack:'Perfuração',
+    description:'Atinge duas unidades em linha.', role:'Linha'
+  },
+  {
+    id:'fenix', name:'Fênix Ardente', rarity:'Épico', cost:5, hp:1000, damage:140,
+    attackSpeed:1.2, range:3, moveSpeed:1, attack:'Fogo à distância',
+    description:'Deixa um rastro de fogo que causa dano contínuo.', role:'Área', evolution:true,
+    evolvedDescription:'Evolução Sol Renascente: ao ser derrotada, renasce uma vez com 35% da vida.'
+  },
+  {
+    id:'guardiao', name:'Guardião Ancestral', rarity:'Épico', cost:6, hp:1600, damage:150,
+    attackSpeed:1.8, range:1, moveSpeed:.6, attack:'Corpo a corpo, escudo',
+    description:'Escudo absorve parte do dano recebido.', role:'Tanque'
+  },
+  {
+    id:'maeagua', name:"Mãe-d'Água", rarity:'Épico', cost:4, hp:750, damage:60,
+    attackSpeed:1, range:4, moveSpeed:.9, attack:'Invocação',
+    description:'Invoca dois peixes que distraem tropas por 10 segundos.', role:'Invocadora'
+  },
+  {
+    id:'ceifeiro', name:'Ceifeiro Sombra', rarity:'Épico', cost:4, hp:900, damage:220,
+    attackSpeed:1, range:1, moveSpeed:1.4, attack:'Assassino',
+    description:'Dano alto contra unidades isoladas e torres.', role:'Assassino'
+  },
+  {
+    id:'trovao', name:'Guardiã Trovão', rarity:'Lendário', cost:7, hp:1800, damage:180,
+    attackSpeed:1.6, range:2, moveSpeed:.9, attack:'Elétrico',
+    description:'Lendária com a habilidade Trovoada Ancestral.', role:'Controle',
+    legendary:true
+  }
+];
+
+const ARENAS = [
+  {id:'raizes', name:'Vale das Raízes', trophies:0, scenery:'Floresta ancestral', music:'Percussão de madeira', effects:'Folhas e raízes luminosas', color:'#285943'},
+  {id:'brumas', name:'Lago das Brumas', trophies:300, scenery:'Lago prateado', music:'Sinos e água', effects:'Névoa flutuante', color:'#315c70'},
+  {id:'trovao', name:'Coroa do Trovão', trophies:800, scenery:'Fortaleza nas nuvens', music:'Tambores tempestuosos', effects:'Raios no horizonte', color:'#4a3979'}
+];
+
+const AI_PERSONALITIES = [
+  'Agressiva','Defensiva','Estratégica','Imprevisível',
+  'Econômica','Apressada','Especialista','Adaptável'
+];
+
+const DIFFICULTIES = {
+  'Fácil': {think:2.4, variance:.55, bonus:0},
+  'Normal': {think:1.5, variance:.3, bonus:.15},
+  'Difícil': {think:.85, variance:.12, bonus:.35}
+};
+
+const defaultState = {
+  coins:500, trophies:0, level:1, wins:0, losses:0, chests:0,
+  missionCount:0, unlockedEvolutions:[], history:[],
+  selectedArena:'raizes', difficulty:'Normal',
+  missions:[
+    {text:'Jogue 1 batalha', progress:0, goal:1, reward:80},
+    {text:'Destrua 3 torres', progress:0, goal:3, reward:120},
+    {text:'Use 5 cartas', progress:0, goal:5, reward:100}
+  ]
+};
+
+let state = loadState();
+let battle = null;
+let selectedCard = null;
+let evolutionMode = false;
+let setupArena = state.selectedArena;
+
+function loadState() {
+  try {
+    return {...defaultState, ...JSON.parse(localStorage.getItem('arenaRealState') || '{}')};
+  } catch { return {...defaultState}; }
+}
+
+function saveState() {
+  localStorage.setItem('arenaRealState', JSON.stringify(state));
+  updateHeader();
+}
+
+function updateHeader() {
+  document.getElementById('coins').textContent = state.coins;
+  document.getElementById('trophies').textContent = state.trophies;
+  document.getElementById('level').textContent = state.level;
+  document.getElementById('wins').textContent = state.wins;
+  document.getElementById('losses').textContent = state.losses;
+  document.getElementById('chests').textContent = state.chests;
+  document.getElementById('missionCount').textContent = state.missionCount;
+}
+
+function showScreen(id) {
+  if (battle && id !== 'battle') return;
+  document.querySelectorAll('.screen').forEach(x => x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'collection') renderCollection();
+  if (id === 'arenas') renderArenas();
+  if (id === 'missions') renderMissions();
+  if (id === 'history') renderHistory();
+  if (id === 'battleSetup') renderSetup();
+  updateHeader();
+}
+
+function rarityClass(r) {
+  return r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function renderSetup() {
+  const box = document.getElementById('arenaChoices');
+  box.innerHTML = '';
+  ARENAS.forEach(a => {
+    const unlocked = state.trophies >= a.trophies;
+    const div = document.createElement('div');
+    div.className = 'card ' + (unlocked ? '' : 'locked');
+    div.innerHTML = `
+      <h3>${a.name}</h3>
+      <span class="tag">${a.trophies} troféus</span>
+      <p>${a.scenery}.<br>🎵 ${a.music}.<br>✨ ${a.effects}.</p>
+      <button ${unlocked ? '' : 'disabled'} onclick="selectSetupArena('${a.id}')">
+        ${unlocked ? 'Selecionar' : '🔒 Bloqueada'}
+      </button>`;
+    box.appendChild(div);
+  });
+
+  const sel = document.getElementById('aiPersonality');
+  sel.innerHTML = AI_PERSONALITIES.map(x => `<option>${x}</option>`).join('');
+  document.getElementById('setupInfo').textContent =
+    `Arena selecionada: ${ARENAS.find(x => x.id === setupArena)?.name || ARENAS[0].name}`;
+}
+
+function selectSetupArena(id) {
+  setupArena = id;
+  state.selectedArena = id;
+  saveState();
+  renderSetup();
+}
+
+function setDifficulty(difficulty, button) {
+  state.difficulty = difficulty;
+  document.querySelectorAll('#battleSetup button').forEach(x => x.style.outline = '');
+  button.style.outline = '3px solid var(--gold)';
+  saveState();
+}
+
+function renderCollection() {
+  const grid = document.getElementById('collectionGrid');
+  grid.innerHTML = CHARACTERS.map(c => `
+    <div class="card">
+      <h3>${characterIcon(c)} ${c.name}</h3>
+      <span class="tag ${rarityClass(c.rarity)}">${c.rarity}</span>
+      <span class="tag">⚡ ${c.cost}</span>
+      <p>${c.description}</p>
+      ${c.evolution ? `<p class="success">✨ Evolução: ${c.evolvedDescription}</p>` : ''}
+      <div class="statline"><span>Vida</span><strong>${c.hp}</strong></div>
+      <div class="statline"><span>Dano</span><strong>${c.damage}</strong></div>
+      <div class="statline"><span>Ataque</span><strong>${c.attackSpeed}s</strong></div>
+      <div class="statline"><span>Alcance</span><strong>${c.range}</strong></div>
+      <div class="statline"><span>Movimento</span><strong>${c.moveSpeed}</strong></div>
+      <div class="statline"><span>Tipo</span><strong>${c.attack}</strong></div>
+      <div class="muted">Função: ${c.role}</div>
+    </div>`).join('');
+}
+
+function renderArenas() {
+  document.getElementById('arenaGrid').innerHTML = ARENAS.map(a => {
+    const unlocked = state.trophies >= a.trophies;
+    return `<div class="card ${unlocked ? '' : 'locked'}">
+      <h3>${unlocked ? '🗺️' : '🔒'} ${a.name}</h3>
+      <p>${a.scenery}</p>
+      <p>🎵 ${a.music}<br>✨ ${a.effects}</p>
+      <strong>${unlocked ? 'Desbloqueada' : `Requer ${a.trophies} troféus`}</strong>
+    </div>`;
+  }).join('');
+}
+
+function renderMissions() {
+  document.getElementById('missionGrid').innerHTML = state.missions.map((m,i) => `
+    <div class="card">
+      <h3>${m.text}</h3>
+      <p>${Math.min(m.progress,m.goal)} / ${m.goal}</p>
+      <div class="bar"><div class="fill" style="width:${Math.min(100,m.progress/m.goal*100)}%;background:var(--green)"></div></div>
+      <p>Recompensa: ${m.reward} 🪙</p>
+      ${m.progress >= m.goal ? '<strong class="success">Concluída</strong>' : '<span class="muted">Em andamento</span>'}
+    </div>`).join('');
+}
+
+function renderHistory() {
+  document.getElementById('historyList').innerHTML = state.history.length
+    ? state.history.map(x => `<div class="card">${x}</div>`).join('')
+    : '<p class="muted">Nenhuma batalha registrada.</p>';
+}
+
+function buyChest(price) {
+  if (state.coins < price) return alert('Moedas insuficientes.');
+  state.coins -= price;
+  state.chests++;
+  if (Math.random() < .5 && !state.unlockedEvolutions.includes('boto')) state.unlockedEvolutions.push('boto');
+  if (Math.random() < .35 && !state.unlockedEvolutions.includes('fenix')) state.unlockedEvolutions.push('fenix');
+  state.coins += 50 + Math.floor(Math.random()*151);
+  saveState();
+  alert('Baú aberto! Você recebeu moedas e pode ter encontrado uma evolução.');
+}
+
+function characterIcon(c) {
+  return {
+    tavo:'🛡️', iara:'🏹', boto:'💣', saci:'🌀', cactinho:'🌵',
+    coruja:'🦉', onca:'🐆', brumas:'🌫️', argila:'🗿', mandacaru:'🔱',
+    fenix:'🔥', guardiao:'⚔️', maeagua:'🧜', ceifeiro:'👤', trovao:'⚡'
+  }[c.id] || '🃏';
+}
+
+/* ---------------- BATALHA ---------------- */
+
+function startBattle() {
+  const arena = ARENAS.find(a => a.id === setupArena) || ARENAS[0];
+  const personality = document.getElementById('aiPersonality').value;
+  const difficulty = DIFFICULTIES[state.difficulty] || DIFFICULTIES.Normal;
+
+  battle = {
+    arena, personality, difficulty,
+    started:performance.now(), last:performance.now(),
+    elapsed:0, overtime:false, ended:false,
+    playerElixir:5, enemyElixir:5,
+    playerUnits:[], enemyUnits:[],
+    selectedTower:null, enemyLegendaryCooldown:0,
+    playerLegendaryCooldown:0, towerTaken:0, enemyTowerTaken:0,
+    towers:{
+      player:[
+        {x:180,y:445,hp:1800,max:1800,type:'princess'},
+        {x:450,y:470,hp:2600,max:2600,type:'king'},
+        {x:720,y:445,hp:1800,max:1800,type:'princess'}
+      ],
+      enemy:[
+        {x:180,y:100,hp:1800,max:1800,type:'princess'},
+        {x:450,y:75,hp:2600,max:2600,type:'king'},
+        {x:720,y:100,hp:1800,max:1800,type:'princess'}
+      ]
+    }
+  };
+
+  selectedCard = null;
+  evolutionMode = false;
+  document.getElementById('arenaName').textContent = arena.name;
+  document.getElementById('aiLabel').textContent = `IA ${personality} · ${state.difficulty}`;
+  showScreen('battle');
+  renderDeck();
+  requestAnimationFrame(gameLoop);
+}
+
+function leaveBattle() {
+  if (battle && !battle.ended && !confirm('Sair da batalha e registrar derrota?')) return;
+  if (battle && !battle.ended) endBattle(false,'Você abandonou a batalha.');
+  battle = null;
+  showScreen('home');
+}
+
+function renderDeck() {
+  const deck = CHARACTERS.slice(0,5);
+  document.getElementById('deck').innerHTML = deck.map(c => {
+    const evolved = evolutionMode && c.evolution && state.unlockedEvolutions.includes(c.id);
+    return `<button class="${selectedCard === c.id ? 'selected':''} ${evolved?'evolved':''}"
+      onclick="selectCard('${c.id}')">
+      <div style="font-size:24px">${characterIcon(c)}</div>
+      ${c.name}<br>⚡${c.cost}${evolved?' ✨':''}
+    </button>`;
+  }).join('');
+  document.getElementById('evolutionState').textContent = evolutionMode ? 'ligada' : 'desligada';
+}
+
+function selectCard(id) {
+  if (!battle || battle.ended) return;
+  selectedCard = id;
+  renderDeck();
+  document.getElementById('battleNotice').textContent = 'Agora toque em uma posição do seu lado da arena.';
+}
+
+function toggleEvolution() {
+  evolutionMode = !evolutionMode;
+  renderDeck();
+}
+
+function castLegendary() {
+  if (!battle || battle.ended) return;
+  if (battle.playerLegendaryCooldown > 0) {
+    return setNotice(`Trovoada Ancestral recarregando: ${battle.playerLegendaryCooldown.toFixed(1)}s.`);
+  }
+  const legendary = CHARACTERS.find(c => c.legendary);
+  if (battle.playerElixir < legendary.cost) return setNotice('Elixir insuficiente.');
+  battle.playerElixir -= legendary.cost;
+  battle.playerLegendaryCooldown = 15;
+  battle.enemyUnits.forEach(u => {
+    if (distance(u.x,u.y,450,270) < 180) {
+      u.hp -= 260;
+      u.stun = 2;
+    }
+  });
+  setNotice('⚡ Trovoada Ancestral atingiu a área inimiga!');
+}
+
+function setNotice(text) {
+  document.getElementById('battleNotice').textContent = text;
+}
+
+function spawnUnit(side, character, x, y, evolved=false) {
+  const u = {
+    side, character, x, y, hp:character.hp, max:character.hp,
+    damage:character.damage, attackTimer:0, stun:0, evolved,
+    radius:character.id === 'argila' || character.id === 'guardiao' ? 23 : 17
+  };
+  if (evolved && character.id === 'boto') u.damage *= 1.15;
+  if (evolved && character.id === 'fenix') u.hp *= 1.12;
+  (side === 'player' ? battle.playerUnits : battle.enemyUnits).push(u);
+}
+
+function deployPlayer(x,y) {
+  if (!selectedCard || y < 275) return setNotice('Suas tropas só podem ser posicionadas no seu lado.');
+  const c = CHARACTERS.find(x => x.id === selectedCard);
+  if (battle.playerElixir < c.cost) return setNotice('Elixir insuficiente.');
+  battle.playerElixir -= c.cost;
+  const evolved = evolutionMode && c.evolution && state.unlockedEvolutions.includes(c.id);
+  spawnUnit('player',c,clamp(x,45,855),clamp(y,290,515),evolved);
+  selectedCard = null;
+  state.missions[0].progress++;
+  state.missions[2].progress++;
+  saveState();
+  renderDeck();
+  setNotice(`${c.name} entrou na arena.`);
+}
+
+function aiThink() {
+  if (!battle || battle.ended) return;
+  const d = battle.difficulty;
+  if (Math.random() > .72 + d.variance/2) return;
+
+  let candidates = CHARACTERS.slice(0,5);
+  if (battle.personality === 'Agressiva' || battle.personality === 'Apressada') {
+    candidates = [CHARACTERS[3],CHARACTERS[6],CHARACTERS[8],CHARACTERS[14]];
+  } else if (battle.personality === 'Defensiva') {
+    candidates = [CHARACTERS[0],CHARACTERS[8],CHARACTERS[10],CHARACTERS[11]];
+  } else if (battle.personality === 'Econômica') {
+    candidates = [CHARACTERS[4],CHARACTERS[5],CHARACTERS[3]];
+  } else if (battle.personality === 'Especialista') {
+    candidates = [CHARACTERS[7],CHARACTERS[9],CHARACTERS[10]];
+  } else if (battle.personality === 'Imprevisível') {
+    candidates = CHARACTERS.filter(c => Math.random() < .5);
+  }
+
+  candidates = candidates.filter(c => c && c.cost <= battle.enemyElixir);
+  if (!candidates.length) return;
+  const c = candidates[Math.floor(Math.random()*candidates.length)];
+  battle.enemyElixir -= c.cost;
+  const x = 100 + Math.random()*700;
+  const evolved = c.evolution && Math.random() < .3;
+  spawnUnit('enemy',c,x,100 + Math.random()*120,evolved);
+
+  if (c.legendary && battle.enemyLegendaryCooldown <= 0 && Math.random() < .5) {
+    battle.enemyLegendaryCooldown = 15;
+    battle.playerUnits.forEach(u => {
+      if (distance(u.x,u.y,x,250) < 160) {
+        u.hp -= 220;
+        u.stun = 2;
+      }
+    });
+  }
+}
+
+function gameLoop(now) {
+  if (!battle || battle.ended) return;
+  const dt = Math.min(.06,(now-battle.last)/1000);
+  battle.last = now;
+  battle.elapsed += dt;
+
+  const limit = battle.overtime ? 60 : 180;
+  if (battle.elapsed >= limit) {
+    finishByTowers();
+    return;
+  }
+
+  battle.playerElixir = Math.min(10,battle.playerElixir + dt * .45);
+  battle.enemyElixir = Math.min(10,battle.enemyElixir + dt * (.45 + battle.difficulty.bonus*.08));
+  battle.playerLegendaryCooldown = Math.max(0,battle.playerLegendaryCooldown-dt);
+  battle.enemyLegendaryCooldown = Math.max(0,battle.enemyLegendaryCooldown-dt);
+
+  if (!battle.aiTimer) battle.aiTimer = 0;
+  battle.aiTimer += dt;
+  if (battle.aiTimer >= battle.difficulty.think) {
+    battle.aiTimer = 0;
+    aiThink();
+  }
+
+  updateUnits(battle.playerUnits, battle.enemyUnits, dt);
+  updateUnits(battle.enemyUnits, battle.playerUnits, dt);
+  checkVictory();
+  draw();
+  updateBattleUI();
+  requestAnimationFrame(gameLoop);
+}
+
+function updateUnits(units, opponents, dt) {
+  units.forEach(u => {
+    if (u.hp <= 0) return;
+    if (u.stun > 0) { u.stun -= dt; return; }
+
+    let target = opponents.filter(o => o.hp > 0)
+      .sort((a,b)=>distance(u.x,u.y,a.x,a.y)-distance(u.x,u.y,b.x,b.y))[0];
+
+    const enemyTowers = u.side === 'player' ? battle.towers.enemy : battle.towers.player;
+    const tower = enemyTowers
+      .filter(t=>t.hp>0)
+      .sort((a,b)=>distance(u.x,u.y,a.x,a.y)-distance(u.x,u.y,b.x,b.y))[0];
+
+    if (!target || distance(u.x,u.y,target.x,target.y) > 100) {
+      target = tower;
+    }
+
+    if (!target) return;
+
+    const reach = u.character.range * 28 + u.radius + 15;
+    const dist = distance(u.x,u.y,target.x,target.y);
+
+    if (dist <= reach) {
+      u.attackTimer -= dt;
+      if (u.attackTimer <= 0) {
+        u.attackTimer = u.character.attackSpeed;
+        target.hp -= u.damage;
+        if (u.character.id === 'cactinho' && target.damage) target.hp -= 20;
+        if (u.character.id === 'fenix') target.hp -= 35;
+      }
+    } else {
+      const speed = u.character.moveSpeed * 30;
+      u.x += (target.x-u.x)/dist * speed * dt;
+      u.y += (target.y-u.y)/dist * speed * dt;
+    }
+  });
+
+  for (let i=units.length-1;i>=0;i--) {
+    if (units[i].hp <= 0) {
+      const u = units[i];
+      if (u.evolved && u.character.id === 'fenix' && !u.renasceu) {
+        u.renasceu = true;
+        u.hp = u.max * .35;
+      } else {
+        units.splice(i,1);
+      }
+    }
+  }
+}
+
+function checkVictory() {
+  const playerKing = battle.towers.player[1];
+  const enemyKing = battle.towers.enemy[1];
+  if (enemyKing.hp <= 0) return endBattle(true,'Vitória! A Torre do Rei inimiga foi destruída.');
+  if (playerKing.hp <= 0) return endBattle(false,'Derrota! Sua Torre do Rei foi destruída.');
+
+  const enemyAlive = battle.towers.enemy.filter(t=>t.hp>0).length;
+  const playerAlive = battle.towers.player.filter(t=>t.hp>0).length;
+  if (enemyAlive <= 1) return endBattle(true,'Vitória! Você destruiu as torres inimigas.');
+  if (playerAlive <= 1) return endBattle(false,'Derrota! Suas torres foram destruídas.');
+}
+
+function finishByTowers() {
+  const p = battle.towers.player.reduce((n,t)=>n+t.hp,0);
+  const e = battle.towers.enemy.reduce((n,t)=>n+t.hp,0);
+  if (!battle.overtime && Math.abs(p-e) < 1) {
+    battle.overtime = true;
+    battle.elapsed = 0;
+    setNotice('Prorrogação! O próximo dano decisivo vence.');
+    requestAnimationFrame(gameLoop);
+  } else {
+    endBattle(e < p, e < p ? 'Vitória por vida total das torres.' : 'Derrota por vida total das torres.');
+  }
+}
+
+function endBattle(win, message) {
+  if (!battle || battle.ended) return;
+  battle.ended = true;
+  if (win) {
+    state.wins++;
+    state.trophies += 30;
+    state.coins += 120;
+    state.level = 1 + Math.floor(state.wins/3);
+    state.missions[0].progress = Math.max(state.missions[0].progress,1);
+    message += ' +30 troféus e +120 moedas.';
+  } else {
+    state.losses++;
+    state.trophies = Math.max(0,state.trophies-15);
+  }
+
+  const date = new Date().toLocaleString('pt-BR');
+  state.history.unshift(`${win?'🏆 Vitória':'💀 Derrota'} — ${date} — ${message}`);
+  state.history = state.history.slice(0,20);
+  state.missions.forEach(m => {
+    if (m.progress >= m.goal) {
+      state.coins += m.reward;
+      state.missionCount++;
+      m.progress = 0;
+    }
+  });
+  saveState();
+  alert(message);
+  battle = null;
+  showScreen('home');
+}
+
+function updateBattleUI() {
+  const max = battle.overtime ? 60 : 180;
+  const remaining = Math.max(0,max-battle.elapsed);
+  const min = Math.floor(remaining/60);
+  const sec = Math.floor(remaining%60);
+  document.getElementById('timer').textContent =
+    battle.overtime ? `OT ${sec.toString().padStart(2,'0')}` :
+    `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+
+  document.getElementById('elixirText').textContent = `${battle.playerElixir.toFixed(1)} / 10`;
+  document.getElementById('enemyElixirText').textContent = `${battle.enemyElixir.toFixed(1)} / 10`;
+  document.getElementById('elixirFill').style.width = `${battle.playerElixir*10}%`;
+  document.getElementById('enemyElixirFill').style.width = `${battle.enemyElixir*10}%`;
+  const lb = document.getElementById('legendButton');
+  lb.textContent = battle.playerLegendaryCooldown > 0
+    ? `⚡ Recarrega ${battle.playerLegendaryCooldown.toFixed(1)}s`
+    : '⚡ Trovoada Ancestral';
+}
+
+function distance(x1,y1,x2,y2) {
+  return Math.hypot(x2-x1,y2-y1);
+}
+
+function clamp(v,min,max) {
+  return Math.max(min,Math.min(max,v));
+}
+
+/* ---------------- DESENHO DA ARENA ---------------- */
+
+const canvas = document.getElementById('arena');
+const ctx = canvas.getContext('2d');
+
+canvas.addEventListener('pointerdown', event => {
+  if (!battle || battle.ended) return;
+  const r = canvas.getBoundingClientRect();
+  deployPlayer(
+    (event.clientX-r.left) * canvas.width/r.width,
+    (event.clientY-r.top) * canvas.height/r.height
+  );
+});
+
+function draw() {
+  if (!battle) return;
+  const a = battle.arena;
+  ctx.clearRect(0,0,900,545);
+
+  ctx.fillStyle = a.color;
+  ctx.fillRect(0,0,900,545);
+
+  drawArenaEffects(a);
+  ctx.fillStyle = '#79a9ba';
+  ctx.fillRect(0,250,900,45);
+  ctx.fillStyle = '#b9d7d2';
+  ctx.fillRect(0,265,900,15);
+
+  ctx.fillStyle = '#9a7348';
+  ctx.fillRect(300,240,100,65);
+  ctx.fillRect(500,240,100,65);
+
+  battle.towers.enemy.forEach(t=>drawTower(t,'#e85d68'));
+  battle.towers.player.forEach(t=>drawTower(t,'#4eb5ee'));
+  battle.enemyUnits.forEach(drawUnit);
+  battle.playerUnits.forEach(drawUnit);
+}
+
+function drawArenaEffects(a) {
+  ctx.globalAlpha = .3;
+  if (a.id === 'raizes') {
+    ctx.strokeStyle='#91c96d';
+    for(let x=0;x<900;x+=45) {
+      ctx.beginPath(); ctx.arc(x,90+(x%90),35,0,Math.PI); ctx.stroke();
+    }
+  } else if (a.id === 'brumas') {
+    ctx.fillStyle='#d9f4ff';
+    for(let i=0;i<18;i++) ctx.beginPath(),ctx.arc((i*87)%900,70+(i*53)%470,25,0,7),ctx.fill();
+  } else {
+    ctx.strokeStyle='#d9c2ff';
+    for(let i=0;i<8;i++) {
+      ctx.beginPath(); ctx.moveTo(100+i*110,0); ctx.lineTo(80+i*110,70+i%3*80); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawTower(t,color) {
+  const alive = t.hp > 0;
+  ctx.fillStyle = alive ? color : '#263044';
+  ctx.fillRect(t.x-30,t.y-30,60,60);
+  ctx.fillStyle='#e8edf7';
+  ctx.font='20px sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText(t.type === 'king' ? '♛' : '♜',t.x,t.y+8);
+  ctx.fillStyle='#111827';
+  ctx.fillRect(t.x-34,t.y-42,68,7);
+  ctx.fillStyle='#4ade80';
+  ctx.fillRect(t.x-34,t.y-42,68*Math.max(0,t.hp/t.max),7);
+}
+
+function drawUnit(u) {
+  if (u.hp <= 0) return;
+  ctx.beginPath();
+  ctx.fillStyle = u.side === 'player' ? '#9bdcff' : '#ff9ca5';
+  ctx.arc(u.x,u.y,u.radius,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = u.evolved ? '#f0abfc' : '#fff';
+  ctx.lineWidth = u.evolved ? 4 : 1;
+  ctx.stroke();
+  ctx.font='18px sans-serif';
+  ctx.textAlign='center';
+  ctx.fillStyle='#111827';
+  ctx.fillText(characterIcon(u.character),u.x,u.y+6);
+  ctx.fillStyle='#111827';
+  ctx.fillRect(u.x-20,u.y-u.radius-9,40,5);
+  ctx.fillStyle='#4ade80';
+  ctx.fillRect(u.x-20,u.y-u.radius-9,40*Math.max(0,u.hp/u.max),5);
+}
+
+/* PWA */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+}
+
+updateHeader();
+renderSetup();
+</script>
+</body>
+</html>
